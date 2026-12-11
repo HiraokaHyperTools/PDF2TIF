@@ -36,6 +36,13 @@ namespace PDF2TIF
                 dpi = 300;
             }
 
+            int maxPages;
+            int.TryParse("" + Environment.GetEnvironmentVariable("PDF2TIF_MAXPAGES"), out maxPages);
+            if (maxPages < 1)
+            {
+                maxPages = int.MaxValue;
+            }
+
             bool usePageNumPlaceHolder = fpOutTiff.Contains("{}");
 
             string fileFormatOption = "-tiff";
@@ -78,7 +85,7 @@ namespace PDF2TIF
             bool mono = bpp == 1;
             bool gray = bpp == 8;
             {
-                for (int y = 1; ; y++)
+                for (int y = 1; y <= maxPages; y++)
                 {
                     if (usePageNumPlaceHolder)
                     {

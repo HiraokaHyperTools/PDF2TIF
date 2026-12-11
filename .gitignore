@@ -286,7 +286,3 @@ __pycache__/
 *.btm.cs
 *.odx.cs
 *.xsd.cs
-
-/Tmpver.nsh
-/Setup_PDF2TIF.exe
-/R.bat
