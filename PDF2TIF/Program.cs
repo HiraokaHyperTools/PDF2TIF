@@ -9,20 +9,67 @@ namespace PDF2TIF
 {
     class Program
     {
+        private static int HelpYou()
+        {
+            Console.Error.WriteLine("PDF2TIF input.pdf output.tif");
+            Console.Error.WriteLine("PDF2TIF input.pdf output{}.tif");
+            Console.Error.WriteLine("PDF2TIF input.pdf output{}.png");
+            Console.Error.WriteLine("PDF2TIF input.pdf output{}.jpg");
+            Console.Error.WriteLine("PDF2TIF input.pdf output{}.ppm");
+            Console.Error.WriteLine("PDF2TIF : input.pdf output.tif");
+            Console.Error.WriteLine("PDF2TIF : input.pdf output.tif maxpages=1");
+            return 1;
+        }
+
         static int Main(string[] args)
         {
             if (args.Length < 2)
             {
-                Console.Error.WriteLine("PDF2TIF input.pdf output.tif");
-                Console.Error.WriteLine("PDF2TIF input.pdf output{}.tif");
-                Console.Error.WriteLine("PDF2TIF input.pdf output{}.png");
-                Console.Error.WriteLine("PDF2TIF input.pdf output{}.jpg");
-                Console.Error.WriteLine("PDF2TIF input.pdf output{}.ppm");
-                return 1;
+                return HelpYou();
             }
-            String fppdf = args[0];
-            String fpOutTiff = args[1];
-            String fpprefix = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+
+            if (args[0] == ":")
+            {
+                if (args.Length < 3)
+                {
+                    return HelpYou();
+                }
+                var fppdf = args[1];
+                var fpOutTiff = args[2];
+                var maxPages = int.MaxValue;
+
+                for (int x = 3; x < args.Length; x++)
+                {
+                    var arg = args[x];
+
+                    if (true
+                        && arg.StartsWith("maxpages=")
+                        && int.TryParse(arg.Substring(9), out int maxPagesValue)
+                        && 1 <= maxPagesValue
+                    )
+                    {
+                        maxPages = maxPagesValue;
+                    }
+                    else
+                    {
+                        Console.Error.WriteLine("Invalid option: " + arg);
+                        return 1;
+                    }
+                }
+
+                return PDF2TIF(fppdf, fpOutTiff, maxPages);
+            }
+            else
+            {
+                var fppdf = args[0];
+                var fpOutTiff = args[1];
+                return PDF2TIF(fppdf, fpOutTiff, int.MaxValue);
+            }
+        }
+
+        private static int PDF2TIF(string fppdf, string fpOutTiff, int maxPages)
+        {
+            var fpprefix = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
 
             int bpp;
             if (!int.TryParse("" + Environment.GetEnvironmentVariable("PDF2TIF_BPP"), out bpp))
@@ -34,13 +81,6 @@ namespace PDF2TIF
             if (!int.TryParse("" + Environment.GetEnvironmentVariable("PDF2TIF_DPI"), out dpi))
             {
                 dpi = 300;
-            }
-
-            int maxPages;
-            int.TryParse("" + Environment.GetEnvironmentVariable("PDF2TIF_MAXPAGES"), out maxPages);
-            if (maxPages < 1)
-            {
-                maxPages = int.MaxValue;
             }
 
             bool usePageNumPlaceHolder = fpOutTiff.Contains("{}");
